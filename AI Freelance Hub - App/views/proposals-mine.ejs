@@ -1,0 +1,39 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <div>
+    <h1>My proposals</h1>
+    <p class="muted">All the proposals you have sent.</p>
+  </div>
+  <a class="btn" href="/proposals/new">Send a proposal</a>
+</div>
+<div class="card">
+  <% if (!proposals.length) { %>
+    <p class="muted">You haven't sent any proposals yet. <a href="/proposals/new">Find a project</a> to get started.</p>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="list">
+      <thead><tr><th>Project</th><th>Client</th><th class="num">Price</th><th class="num">Days</th><th>Sent</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <% proposals.forEach(function (p) { %>
+          <tr>
+            <td><strong><%= p.project_title %></strong></td>
+            <td><%= p.client_name %></td>
+            <td class="num"><%= money(p.proposed_amount) %></td>
+            <td class="num"><%= p.estimated_days %></td>
+            <td class="date"><%= fmtDate(p.submitted_at) %></td>
+            <td><%- include('partials/badge', { status: p.proposal_status }) %></td>
+            <td>
+              <% if (p.proposal_status === 'SUBMITTED' || p.proposal_status === 'UNDER_REVIEW') { %>
+                <form method="post" action="/proposals/<%= p.proposal_id %>/withdraw" onsubmit="return confirm('Withdraw this proposal?')">
+                  <button class="link-btn" type="submit">Withdraw</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

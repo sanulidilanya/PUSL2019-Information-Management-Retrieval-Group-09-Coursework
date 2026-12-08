@@ -1,0 +1,137 @@
+<%- include('partials/header') %>
+<% var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+   var maxRev = Math.max.apply(null, monthly.map(function (m) { return Number(m.platform_revenue); }).concat([1]));
+   var maxStatus = Math.max.apply(null, byStatus.map(function (s) { return s.total; }).concat([1]));
+   var maxCat = Math.max.apply(null, byCategory.map(function (c) { return c.total; }).concat([1]));
+   var label = function (s) { return s.charAt(0) + s.slice(1).toLowerCase().replace('_', ' '); }; %>
+<div class="page-head">
+  <div>
+    <h1>Manager dashboard</h1>
+    <p class="muted">Revenue, top freelancers and what is happening on the platform.</p>
+  </div>
+  <div class="actions-row">
+    <a class="btn secondary small" href="/tracking">Tracking</a>
+    <a class="btn secondary small" href="/reviews">Reviews</a>
+    <a class="btn secondary small" href="/disputes">Disputes</a>
+    <a class="btn secondary small" href="/audit">Audit log</a>
+    <a class="btn secondary small" href="/admins">Admins</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat main"><strong><%= money(kpi.revenue) %></strong><span>Platform revenue (fees)</span></div>
+  <div class="stat"><strong><%= money(kpi.volume) %></strong><span>Paid to freelancers</span></div>
+  <div class="stat"><strong><%= kpi.pending %></strong><span>Payments pending</span></div>
+  <div class="stat"><strong><%= kpi.avg_rating != null ? Number(kpi.avg_rating).toFixed(1) : '-' %></strong><span>Average review</span></div>
+</div>
+<p class="muted counts-line"><%= kpi.projects %> projects (<%= kpi.open_projects %> open) | <%= kpi.freelancers %> freelancers | <%= kpi.clients %> clients | <a href="/disputes"><%= kpi.open_disputes %> open disputes</a></p>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Revenue by month</h2>
+    <form method="get" action="/dashboard" class="date-range">
+      <label>From <input type="date" name="from" value="<%= from %>"></label>
+      <label>To <input type="date" name="to" value="<%= to %>"></label>
+      <button class="btn small" type="submit">Apply</button>
+    </form>
+  </div>
+  <% if (!monthly.length) { %>
+    <p class="muted">No paid payments between <%= from %> and <%= to %>.</p>
+  <% } else { %>
+  <div class="bar-chart" role="img" aria-label="Platform revenue per month">
+    <% monthly.forEach(function (m) { var h = Math.max(2, Math.round(Number(m.platform_revenue) / maxRev * 100)); %>
+      <div class="bar-col" tabindex="0">
+        <span class="bar-val"><%= money(m.platform_revenue) %></span>
+        <div class="bar-track"><span class="bar" style="height: <%= h %>%"></span></div>
+        <span class="bar-label"><%= months[m.pay_month - 1] %> <%= String(m.pay_year).slice(2) %></span>
+        <span class="bar-tip"><%= months[m.pay_month - 1] %> <%= m.pay_year %><br><%= m.payment_count %> payments, <%= money(m.total_payments) %> paid<br><strong><%= money(m.platform_revenue) %> revenue</strong></span>
+      </div>
+    <% }) %>
+  </div>
+  <div class="table-wrap">
+    <table class="list">
+      <thead><tr><th>Month</th><th class="num">Payments</th><th class="num">Paid</th><th class="num">Revenue</th></tr></thead>
+      <tbody>
+        <% monthly.forEach(function (m) { %>
+          <tr><td><%= months[m.pay_month - 1] %> <%= m.pay_year %></td><td class="num"><%= m.payment_count %></td><td class="num"><%= money(m.total_payments) %></td><td class="num"><%= money(m.platform_revenue) %></td></tr>
+        <% }) %>
+        <tr class="total"><td>Total</td><td class="num"><%= period.payment_count %></td><td class="num"><%= money(period.total_payments) %></td><td class="num"><%= money(period.platform_revenue) %></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small-note">Data from sp_RevenueReport</p>
+  <% } %>
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Top freelancers</h2>
+    <div class="table-wrap">
+      <table class="list">
+        <thead><tr><th>Freelancer</th><th>Rating</th><th class="num">Done</th><th class="num">Earned</th></tr></thead>
+        <tbody>
+          <% top.forEach(function (t) { %>
+            <tr>
+              <td><a href="/freelancers/<%= t.freelancer_id %>"><%= t.display_name %></a></td>
+              <td><% if (t.average_rating != null) { %><%- include('partials/stars', { value: t.average_rating }) %><% } else { %><span class="muted">No reviews</span><% } %></td>
+              <td class="num"><%= t.completed_assignments %></td>
+              <td class="num"><%= money(t.total_earned) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small-note">Data from vw_FreelancerProjectSummary</p>
+  </section>
+
+  <section class="card">
+    <h2>Platform activity</h2>
+    <p class="muted small-note">Projects by status</p>
+    <div class="hbars">
+      <% byStatus.forEach(function (s) { %>
+        <div class="hbar"><span class="hbar-name"><%= label(s.project_status) %></span><span class="hbar-track"><span style="width: <%= Math.round(s.total / maxStatus * 100) %>%"></span></span><span class="hbar-n"><%= s.total %></span></div>
+      <% }) %>
+    </div>
+    <p class="muted small-note" style="margin-top: 1rem;">Projects by AI category</p>
+    <div class="hbars">
+      <% byCategory.forEach(function (c) { %>
+        <div class="hbar"><span class="hbar-name"><%= c.category_name %></span><span class="hbar-track"><span style="width: <%= Math.round(c.total / maxCat * 100) %>%"></span></span><span class="hbar-n"><%= c.total %></span></div>
+      <% }) %>
+    </div>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Client balances</h2>
+  <div class="table-wrap">
+    <table class="list">
+      <thead><tr><th>Client</th><th>Project</th><th>Freelancer</th><th class="num">Agreed</th><th class="num">Paid</th><th class="num">Still owed</th><th class="num">Fee</th></tr></thead>
+      <tbody>
+        <% balances.forEach(function (b) { %>
+          <tr>
+            <td><%= b.organization_name || b.client_name %></td>
+            <td><%= b.project_title %></td>
+            <td><%= b.freelancer_name %></td>
+            <td class="num"><%= money(b.agreed_amount) %></td>
+            <td class="num"><%= money(b.total_paid) %></td>
+            <td class="num"><%= Number(b.balance_due) > 0 ? money(b.balance_due) : 'Paid' %></td>
+            <td class="num"><%= money(b.service_fee) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small-note">Data from vw_ClientProjectPaymentSummary</p>
+</section>
+
+<% if (recent.length) { %>
+<section class="card">
+  <h2>Reports run</h2>
+  <ul class="plain">
+    <% recent.forEach(function (r) { %>
+      <li><%= label(r.report_type) %> report, <%= fmtDate(r.period_start) %> to <%= fmtDate(r.period_end) %> <span class="muted">by <%= r.manager_name %> on <%= fmtDate(r.generated_at) %></span></li>
+    <% }) %>
+  </ul>
+</section>
+<% } %>
+<%- include('partials/footer') %>

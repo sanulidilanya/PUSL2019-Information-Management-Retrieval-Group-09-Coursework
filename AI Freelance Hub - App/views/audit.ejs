@@ -1,0 +1,52 @@
+<%- include('partials/header') %>
+<% var label = function (s) { return s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, ' '); }; %>
+<div class="page-head">
+  <div>
+    <h1>Audit log</h1>
+    <p class="muted">Everything the admins have done, newest first.</p>
+  </div>
+  <a class="btn secondary" href="/admins">Admins</a>
+</div>
+
+<form method="get" action="/audit" class="filter-bar">
+  <label>Table
+    <select name="table">
+      <option value="">All tables</option>
+      <% TABLES.forEach(function (t) { %><option <%= selectedTable === t ? 'selected' : '' %>><%= t %></option><% }) %>
+    </select>
+  </label>
+  <label>Admin
+    <select name="admin">
+      <option value="">All admins</option>
+      <% admins.forEach(function (a) { %><option value="<%= a.admin_id %>" <%= String(selectedAdmin) === String(a.admin_id) ? 'selected' : '' %>><%= a.name %></option><% }) %>
+    </select>
+  </label>
+  <button class="btn" type="submit">Filter</button>
+  <a class="btn secondary" href="/audit">Reset</a>
+</form>
+
+<section class="card">
+  <% if (!rows.length) { %><p class="muted">Nothing logged yet.</p><% } else { %>
+  <div class="table-wrap">
+    <table class="list">
+      <thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Record</th><th>Details</th></tr></thead>
+      <tbody>
+        <% rows.forEach(function (r) { %>
+          <tr>
+            <td class="date"><%= fmtDate(r.performed_at) %></td>
+            <td><%= r.admin_name %> <span class="muted"><%= r.staff_reference %></span></td>
+            <td><span class="badge"><%= label(r.action_type) %></span></td>
+            <td class="date">
+              <% if (r.target_table === 'Dispute') { %><a href="/disputes#d<%= r.target_record_id %>"><%= r.target_table %> #<%= r.target_record_id %></a>
+              <% } else if (r.target_table === 'Freelancer') { %><a href="/freelancers/<%= r.target_record_id %>"><%= r.target_table %> #<%= r.target_record_id %></a>
+              <% } else { %><%= r.target_table %> #<%= r.target_record_id %><% } %>
+            </td>
+            <td><%= r.action_details || '' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

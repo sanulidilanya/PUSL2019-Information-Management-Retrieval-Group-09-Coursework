@@ -1,0 +1,49 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <div>
+    <h1>Admins</h1>
+    <p class="muted">Staff who look after users, payments and disputes.</p>
+  </div>
+  <a class="btn secondary" href="/audit">Audit log</a>
+</div>
+
+<div class="<%= currentUser.role === 'admin' ? 'grid-main' : '' %>">
+  <section class="card">
+    <h2>Team</h2>
+    <div class="table-wrap">
+      <table class="list">
+        <thead><tr><th>Ref</th><th>Name</th><th>Email</th><th class="num">Disputes</th><th class="num">Actions</th><th>Last active</th></tr></thead>
+        <tbody>
+          <% admins.forEach(function (a) { %>
+            <tr>
+              <td class="date"><%= a.staff_reference %></td>
+              <td><strong><%= a.f_name %> <%= a.l_name %></strong><%= String(a.admin_id) === String(currentUser.id) ? ' (you)' : '' %></td>
+              <td><%= a.email %></td>
+              <td class="num"><%= a.disputes %></td>
+              <td class="num"><a href="/audit?admin=<%= a.admin_id %>"><%= a.actions %></a></td>
+              <td class="date"><%= a.last_action ? fmtDate(a.last_action) : '-' %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <% if (currentUser.role === 'admin') { %>
+  <form method="post" action="/admins" class="card" novalidate>
+    <h2>Add an admin</h2>
+    <div class="grid2">
+      <label>First name <input name="f_name" value="<%= form.f_name || '' %>"></label>
+      <label>Last name <input name="l_name" value="<%= form.l_name || '' %>"></label>
+    </div>
+    <label>Email <input type="email" name="email" value="<%= form.email || '' %>"></label>
+    <label>Phone (optional) <input name="phone_number" value="<%= form.phone_number || '' %>"></label>
+    <div class="grid2">
+      <label>Staff ref <input name="staff_reference" value="<%= form.staff_reference || nextRef %>"></label>
+      <label>Password <input type="password" name="password"></label>
+    </div>
+    <button class="btn" type="submit">Add admin</button>
+  </form>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

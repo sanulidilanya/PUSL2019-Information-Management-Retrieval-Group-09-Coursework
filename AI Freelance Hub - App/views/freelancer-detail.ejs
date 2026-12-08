@@ -1,0 +1,43 @@
+<%- include('partials/header') %>
+<p><a href="/freelancers">&larr; All freelancers</a></p>
+<div class="card">
+  <div class="person">
+    <span class="avatar big"><%= f.display_name.charAt(0) %></span>
+    <div>
+      <h1><%= f.display_name %></h1>
+      <p class="muted"><%= f.professional_title %></p>
+    </div>
+  </div>
+  <div class="meta">
+    <span><%= f.hourly_rate != null ? money(f.hourly_rate) + ' / hr' : 'Rate not set' %></span>
+    <span class="status <%= String(f.availability_status).toLowerCase() %>"><%= f.availability_status %></span>
+    <% if (rating != null) { %><span><%- include('partials/stars', { value: rating }) %> <%= Number(rating).toFixed(1) %> from <%= reviews.length %> review<%= reviews.length === 1 ? '' : 's' %></span><% } %>
+    <% if (f.portfolio_url) { %><a href="<%= f.portfolio_url %>" target="_blank" rel="noopener noreferrer">Portfolio</a><% } %>
+  </div>
+  <% if (f.biography) { %><p><%= f.biography %></p><% } %>
+</div>
+<div class="grid2">
+  <section class="card"><h2>AI skills</h2>
+    <% if (!skills.length) { %><p class="muted">None listed.</p><% } %>
+    <ul class="plain"><% skills.forEach(function (s) { %><li><strong><%= s.skill_name %></strong> <span class="muted">(<%= s.category_name %>)</span><br><span class="muted"><%= s.proficiency_level %> | <%= s.years_experience %> yr</span></li><% }) %></ul>
+  </section>
+  <section class="card"><h2>AI services</h2>
+    <% if (!services.length) { %><p class="muted">None listed.</p><% } %>
+    <ul class="plain"><% services.forEach(function (s) { %><li><strong><%= s.service_name %></strong><br><span class="muted">from <%= money(s.base_rate) %></span></li><% }) %></ul>
+  </section>
+</div>
+<% if (reviews.length) { %>
+<section class="card">
+  <h2>What clients say</h2>
+  <div class="review-list">
+    <% reviews.forEach(function (r) { %>
+      <article class="review">
+        <div class="review-top"><strong><%= r.client_name %></strong><%- include('partials/stars', { value: r.rating }) %></div>
+        <% if (r.review_comment) { %><p><%= r.review_comment %></p><% } %>
+        <p class="muted review-meta"><%= r.project_title %> | <%= fmtDate(r.reviewed_at) %></p>
+      </article>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+<%- include('partials/footer') %>

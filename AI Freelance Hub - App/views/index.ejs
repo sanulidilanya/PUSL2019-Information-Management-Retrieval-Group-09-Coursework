@@ -1,0 +1,54 @@
+<%- include('partials/header') %>
+<section class="hero">
+  <div class="hero-text">
+    <h1>Hire AI experts. Offer AI services.</h1>
+    <p>Machine learning, NLP, computer vision, generative AI and analytics freelancers, all in one place.</p>
+    <div class="actions">
+      <% if (!currentUser) { %>
+        <a class="btn" href="/register">Create an account</a>
+        <a class="btn secondary" href="/freelancers">Browse freelancers</a>
+      <% } else { %>
+        <% if (currentUser.role === 'freelancer') { %><a class="btn" href="/projects?status=OPEN">Find work</a>
+        <% } else if (currentUser.role === 'client') { %><a class="btn" href="/proposals/received">See proposals</a>
+        <% } else { %><a class="btn" href="/dashboard">Open dashboard</a><% } %>
+        <a class="btn secondary" href="/freelancers">Browse freelancers</a>
+      <% } %>
+    </div>
+  </div>
+
+  <svg class="match-map" viewBox="0 0 560 340" role="img" aria-label="Client projects being matched to freelancers with the right AI skills">
+    <path id="r1" class="link" d="M170,60 C215,60 225,170 258,170 L302,170 C335,170 345,50 390,50"/>
+    <path id="r2" class="link" d="M170,170 C215,170 225,170 258,170 L302,170 C335,170 345,130 390,130"/>
+    <path id="r3" class="link" d="M170,280 C215,280 225,170 258,170 L302,170 C335,170 345,210 390,210"/>
+    <path id="r4" class="link" d="M170,60 C215,60 225,170 258,170 L302,170 C335,170 345,290 390,290"/>
+
+    <circle class="pulse" r="4"><animateMotion dur="3.2s" repeatCount="indefinite" begin="0s"><mpath href="#r1"/></animateMotion></circle>
+    <circle class="pulse" r="4"><animateMotion dur="3.2s" repeatCount="indefinite" begin="-0.8s"><mpath href="#r2"/></animateMotion></circle>
+    <circle class="pulse" r="4"><animateMotion dur="3.2s" repeatCount="indefinite" begin="-1.6s"><mpath href="#r3"/></animateMotion></circle>
+    <circle class="pulse" r="4"><animateMotion dur="3.2s" repeatCount="indefinite" begin="-2.4s"><mpath href="#r4"/></animateMotion></circle>
+
+    <g class="node" transform="translate(20,38)"><rect width="150" height="44" rx="10"/><text x="16" y="27">Retail chain</text></g>
+    <g class="node" transform="translate(20,148)"><rect width="150" height="44" rx="10"/><text x="16" y="27">Private clinic</text></g>
+    <g class="node" transform="translate(20,258)"><rect width="150" height="44" rx="10"/><text x="16" y="27">Fintech startup</text></g>
+
+    <circle class="hub-ring" cx="280" cy="170" r="22"/>
+    <circle class="hub" cx="280" cy="170" r="22"/>
+    <path class="hub-icon" d="M271,170 l6,6 l12,-12"/>
+
+    <g class="node skill" transform="translate(390,28)"><rect width="160" height="44" rx="10"/><text x="16" y="27">Demand forecasting</text></g>
+    <g class="node skill" transform="translate(390,108)"><rect width="160" height="44" rx="10"/><text x="16" y="27">Medical image AI</text></g>
+    <g class="node skill" transform="translate(390,188)"><rect width="160" height="44" rx="10"/><text x="16" y="27">Fraud detection</text></g>
+    <g class="node skill" transform="translate(390,268)"><rect width="160" height="44" rx="10"/><text x="16" y="27">Support chatbot</text></g>
+  </svg>
+</section>
+
+<section class="categories">
+  <span>Popular skills</span>
+  <a class="chip" href="/freelancers?skill=2">Time-series forecasting</a>
+  <a class="chip" href="/freelancers?skill=3">Transformer NLP</a>
+  <a class="chip" href="/freelancers?skill=4">RAG and search</a>
+  <a class="chip" href="/freelancers?skill=5">Object detection</a>
+  <a class="chip" href="/freelancers?skill=7">LLM agents</a>
+  <a class="chip" href="/freelancers?skill=9">Churn modelling</a>
+</section>
+<%- include('partials/footer') %>

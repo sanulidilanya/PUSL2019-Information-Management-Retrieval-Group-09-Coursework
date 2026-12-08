@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+<h1>My AI skills</h1>
+<p class="muted">Tick every skill you offer, then choose your proficiency and years of experience. Unticking removes it from your profile.</p>
+<form method="post" action="/skills" novalidate>
+  <% Object.keys(groups).forEach(function (category) { %>
+    <section class="card">
+      <h2><%= category %></h2>
+      <% groups[category].forEach(function (s) { var has = s.proficiency_level !== null; %>
+        <div class="pick-row">
+          <label class="check"><input type="checkbox" name="skill_<%= s.skill_id %>" <%= has ? 'checked' : '' %>>
+            <span><strong><%= s.skill_name %></strong><br><small class="muted"><%= s.description %></small></span></label>
+          <select name="level_<%= s.skill_id %>" aria-label="Proficiency for <%= s.skill_name %>">
+            <% PROFICIENCY.forEach(function (p) { %><option <%= s.proficiency_level === p ? 'selected' : '' %>><%= p %></option><% }) %>
+          </select>
+          <input type="number" name="years_<%= s.skill_id %>" min="0" max="50" step="1" value="<%= has ? s.years_experience : 1 %>" aria-label="Years of experience" title="Years of experience">
+        </div>
+      <% }) %>
+    </section>
+  <% }) %>
+  <button class="btn" type="submit">Save skills</button>
+</form>
+<%- include('partials/footer') %>

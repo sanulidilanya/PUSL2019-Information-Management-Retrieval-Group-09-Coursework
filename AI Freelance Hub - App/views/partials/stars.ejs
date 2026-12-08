@@ -1,0 +1,1 @@
+<% var n = Math.round(Number(value) || 0); %><span class="stars" title="<%= Number(value).toFixed(1) %> out of 5" aria-label="<%= Number(value).toFixed(1) %> out of 5"><%= '★'.repeat(n) %><span class="off"><%= '★'.repeat(5 - n) %></span></span>

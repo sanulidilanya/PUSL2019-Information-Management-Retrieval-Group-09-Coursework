@@ -1,0 +1,35 @@
+<%- include('partials/header') %>
+<p><a href="/proposals/new">&larr; All open projects</a></p>
+<div class="grid-main">
+  <form method="post" action="/proposals/new" class="card" novalidate>
+    <h2>Your proposal</h2>
+    <input type="hidden" name="project_id" value="<%= project.project_id %>">
+    <label>Cover letter
+      <textarea name="cover_letter" rows="7" maxlength="2000" placeholder="Explain why you are the best fit for this project..."><%= form.cover_letter || '' %></textarea>
+    </label>
+    <div class="grid2">
+      <label>Your price (Rs.) <input name="proposed_amount" inputmode="decimal" placeholder="150000" value="<%= form.proposed_amount || '' %>"></label>
+      <label>Estimated days <input type="number" name="estimated_days" min="1" max="365" placeholder="14" value="<%= form.estimated_days || '' %>"></label>
+    </div>
+    <button class="btn" type="submit">Send proposal</button>
+    <a class="btn secondary" href="/proposals/new">Cancel</a>
+  </form>
+
+  <aside class="card">
+    <h2><%= project.project_title %></h2>
+    <p class="muted"><%= project.client_name %></p>
+    <p><%= project.project_description %></p>
+    <div class="facts">
+      <div><span>Budget</span><strong><%= money(project.budget_min) %> - <%= money(project.budget_max) %></strong></div>
+      <div><span>Deadline</span><strong><%= fmtDate(project.deadline) %></strong></div>
+    </div>
+    <% if (project.skills.length) { %>
+      <div class="req-list">
+        <% project.skills.forEach(function (s) { %>
+          <span class="chip <%= s.requirement_level === 'MUST_HAVE' ? 'must' : '' %>" title="<%= s.requirement_level === 'MUST_HAVE' ? 'Must have' : 'Nice to have' %>, <%= s.minimum_proficiency.toLowerCase() %> or above"><%= s.skill_name %></span>
+        <% }) %>
+      </div>
+    <% } %>
+  </aside>
+</div>
+<%- include('partials/footer') %>

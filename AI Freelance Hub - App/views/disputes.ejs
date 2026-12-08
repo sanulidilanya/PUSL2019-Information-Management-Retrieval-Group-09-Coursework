@@ -1,0 +1,96 @@
+<%- include('partials/header') %>
+<% var label = function (s) { return s.charAt(0) + s.slice(1).toLowerCase().replace('_', ' '); }; %>
+<div class="page-head">
+  <div>
+    <h1>Disputes</h1>
+    <p class="muted"><%= isStaff ? 'Problems raised on jobs. Take one, sort it out and close it with a note.' : 'Something wrong with a job? Raise it here and an admin will step in.' %></p>
+  </div>
+  <% if (!isStaff) { %><a class="btn secondary" href="/tracking">Back to tracking</a><% } %>
+</div>
+
+<% if (isStaff) { %>
+<div class="stats">
+  <div class="stat main"><strong><%= counts.OPEN %></strong><span>Open</span></div>
+  <div class="stat"><strong><%= counts.UNDER_REVIEW %></strong><span>Under review</span></div>
+  <div class="stat"><strong><%= counts.ESCALATED %></strong><span>Escalated</span></div>
+  <div class="stat"><strong><%= counts.RESOLVED + counts.REJECTED %></strong><span>Closed</span></div>
+</div>
+<% } else { %>
+<section class="card">
+  <h2>Raise a dispute</h2>
+  <% if (!assignments.length) { %>
+    <p class="muted">You can raise a dispute once you have a job going. Jobs show up after a proposal is accepted.</p>
+  <% } else { %>
+  <form method="post" action="/disputes" class="wide-form" novalidate>
+    <div class="grid2">
+      <label>Job
+        <select name="assignment_id">
+          <% assignments.forEach(function (a) { %>
+            <option value="<%= a.assignment_id %>" <%= pick === Number(a.assignment_id) ? 'selected' : '' %>><%= a.project_title %> (<%= role === 'client' ? a.display_name : a.client_name %>)</option>
+          <% }) %>
+        </select>
+      </label>
+      <label>Reason
+        <select name="dispute_reason">
+          <% REASONS.forEach(function (r) { %><option><%= r %></option><% }) %>
+        </select>
+      </label>
+    </div>
+    <label>What happened? <textarea name="description" rows="4" maxlength="2000" placeholder="Explain the problem and what you would like to happen"></textarea></label>
+    <button class="btn" type="submit">Raise dispute</button>
+  </form>
+  <% } %>
+</section>
+<% } %>
+
+<section class="card">
+  <div class="card-head">
+    <h2><%= isStaff ? 'All disputes' : 'Your disputes' %></h2>
+    <form method="get" action="/disputes" class="inline-filter">
+      <select name="status" onchange="this.form.submit()" aria-label="Filter by status">
+        <option value="">All statuses</option>
+        <% STATUSES.forEach(function (s) { %><option value="<%= s %>" <%= selectedStatus === s ? 'selected' : '' %>><%= label(s) %></option><% }) %>
+      </select>
+      <noscript><button class="btn small" type="submit">Show</button></noscript>
+    </form>
+  </div>
+  <% if (!disputes.length) { %><p class="muted">No disputes<%= selectedStatus ? ' with this status' : '' %>.</p><% } %>
+  <div class="dispute-list">
+    <% disputes.forEach(function (d) { var closed = d.dispute_status === 'RESOLVED' || d.dispute_status === 'REJECTED'; %>
+      <article class="dispute <%= closed ? 'closed' : '' %>" id="d<%= d.dispute_id %>">
+        <div class="dispute-top">
+          <div>
+            <strong>#<%= d.dispute_id %> <%= d.dispute_reason %></strong>
+            <span class="muted">on <%= d.project_title %></span>
+          </div>
+          <%- include('partials/badge', { status: d.dispute_status }) %>
+        </div>
+        <p><%= d.description %></p>
+        <p class="muted review-meta">
+          Raised by <%= String(d.raised_by_user_id) === me ? 'you' : d.raised_by %> on <%= fmtDate(d.created_at) %>
+          | <%= d.client_name %> and <%= d.display_name %>
+          <% if (d.admin_name) { %>| Handled by <%= d.admin_name %><% } %>
+        </p>
+        <% if (d.resolution_notes) { %>
+          <p class="decision"><strong><%= closed ? 'Decision' : 'Note' %>:</strong> <%= d.resolution_notes %><% if (d.resolved_at) { %> <span class="muted">(<%= fmtDate(d.resolved_at) %>)</span><% } %></p>
+        <% } %>
+        <% if (role === 'admin' && !closed) { %>
+          <div class="dispute-actions">
+            <% if (d.dispute_status === 'OPEN') { %>
+              <form method="post" action="/disputes/<%= d.dispute_id %>/take"><button class="btn small" type="submit">Take it</button></form>
+            <% } %>
+            <% if (d.dispute_status !== 'ESCALATED') { %>
+              <form method="post" action="/disputes/<%= d.dispute_id %>/escalate"><button class="btn secondary small" type="submit">Escalate</button></form>
+            <% } %>
+            <form method="post" action="/disputes/<%= d.dispute_id %>/resolve" class="close-form">
+              <input name="resolution_notes" placeholder="What was decided?" aria-label="Decision note" maxlength="2000">
+              <button class="btn small" type="submit" formaction="/disputes/<%= d.dispute_id %>/resolve">Resolve</button>
+              <button class="btn danger small" type="submit" formaction="/disputes/<%= d.dispute_id %>/reject">Reject</button>
+            </form>
+          </div>
+        <% } %>
+      </article>
+    <% }) %>
+  </div>
+</section>
+<%- include('partials/footer') %>
