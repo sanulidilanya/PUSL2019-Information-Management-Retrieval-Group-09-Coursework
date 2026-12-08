@@ -1,0 +1,53 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <div>
+    <h1>Received proposals</h1>
+    <p class="muted">Proposals sent for your projects.</p>
+  </div>
+</div>
+<form method="get" action="/proposals/received" class="filter">
+  <label>Project
+    <select name="project" onchange="this.form.submit()">
+      <option value="">All projects</option>
+      <% projects.forEach(function (p) { %><option value="<%= p.project_id %>" <%= String(selectedProject) === String(p.project_id) ? 'selected' : '' %>><%= p.project_title %></option><% }) %>
+    </select>
+  </label>
+  <noscript><button class="btn small" type="submit">Show</button></noscript>
+</form>
+
+<% if (!proposals.length) { %><p class="muted">No proposals yet. They will show up here when freelancers bid on your projects.</p><% } %>
+<% proposals.forEach(function (p) {
+     var waiting = (p.proposal_status === 'SUBMITTED' || p.proposal_status === 'UNDER_REVIEW') && !p.assigned && p.project_status === 'OPEN'; %>
+  <article class="card proposal <%= waiting ? '' : 'closed' %>">
+    <div>
+      <div class="person">
+        <span class="avatar"><%= p.display_name.charAt(0) %></span>
+        <div>
+          <h2><a href="/freelancers/<%= p.freelancer_id %>"><%= p.display_name %></a></h2>
+          <p class="muted"><%= p.professional_title %> | for <strong><%= p.project_title %></strong></p>
+        </div>
+      </div>
+      <div class="facts">
+        <div><span>Price</span><strong><%= money(p.proposed_amount) %></strong></div>
+        <div><span>Time</span><strong><%= p.estimated_days %> days</strong></div>
+        <div><span>Rating</span><strong><%= p.avg_rating != null ? Number(p.avg_rating).toFixed(1) + ' / 5' : 'New' %></strong></div>
+        <div><span>Sent</span><strong><%= fmtDate(p.submitted_at) %></strong></div>
+      </div>
+      <p class="letter"><%= p.cover_letter %></p>
+    </div>
+    <div class="side">
+      <%- include('partials/badge', { status: p.proposal_status }) %>
+      <% if (waiting) { %>
+        <div class="actions">
+          <form method="post" action="/proposals/<%= p.proposal_id %>/reject">
+            <button class="btn danger small" type="submit">Reject</button>
+          </form>
+          <form method="post" action="/proposals/<%= p.proposal_id %>/accept" onsubmit="return confirm('Assign <%= p.display_name.replace(/'/g, '') %> to this project? The other proposals will be rejected.')">
+            <button class="btn small" type="submit">Accept</button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+  </article>
+<% }) %>
+<%- include('partials/footer') %>

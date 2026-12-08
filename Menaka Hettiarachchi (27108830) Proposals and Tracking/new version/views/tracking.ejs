@@ -1,0 +1,87 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <div>
+    <h1>Project tracking</h1>
+    <p class="muted">
+      <% if (role === 'freelancer') { %>Projects you are working on.<% } else if (role === 'client') { %>Your projects and who is working on them.<% } else { %>All assignments on the platform.<% } %>
+    </p>
+  </div>
+  <div class="actions-row">
+    <% if (role === 'freelancer') { %><a class="btn secondary" href="/proposals/mine">My proposals</a><% } %>
+    <% if (role === 'client') { %><a class="btn secondary" href="/proposals/received">Received proposals</a><% } %>
+    <a class="btn secondary" href="/disputes">Disputes</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat main"><strong><%= stats.active %></strong><span>In progress</span></div>
+  <div class="stat"><strong><%= stats.pending %></strong><span>Not started</span></div>
+  <div class="stat"><strong><%= stats.completed %></strong><span>Completed</span></div>
+  <div class="stat"><strong><%= stats.onHold %></strong><span>On hold or cancelled</span></div>
+</div>
+
+<div class="card">
+  <h2>Assignments</h2>
+  <% if (!rows.length) { %>
+    <p class="muted"><%= role === 'freelancer' ? 'Nothing assigned to you yet. Once a client accepts your proposal it shows up here.' : 'No assignments yet. Accept a proposal to get a project started.' %></p>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="list">
+      <thead><tr>
+        <th>Project</th>
+        <% if (role !== 'freelancer') { %><th>Freelancer</th><% } %>
+        <% if (role !== 'client') { %><th>Client</th><% } %>
+        <th class="num">Amount</th><th>Paid</th><th>Start</th><th>Due</th><th>Status</th>
+        <% if (role === 'freelancer' || role === 'client') { %><th></th><% } %>
+      </tr></thead>
+      <tbody>
+        <% rows.forEach(function (r) { var pct = Math.min(100, Math.round(Number(r.paid) / Number(r.agreed_amount) * 100)); %>
+          <tr>
+            <td><strong><%= r.project_title %></strong></td>
+            <% if (role !== 'freelancer') { %><td><a href="/freelancers/<%= r.freelancer_id %>"><%= r.display_name %></a></td><% } %>
+            <% if (role !== 'client') { %><td><%= r.client_name %></td><% } %>
+            <td class="num"><%= money(r.agreed_amount) %></td>
+            <td title="<%= money(r.paid) %> paid"><div class="progress"><span style="width: <%= pct %>%"></span></div></td>
+            <td class="date"><%= fmtDate(r.start_date) %></td>
+            <td class="date"><%= r.completed_at ? 'Done ' + fmtDate(r.completed_at) : fmtDate(r.expected_end_date) %></td>
+            <td><%- include('partials/badge', { status: r.assignment_status }) %></td>
+            <% if (role === 'freelancer' || role === 'client') { %>
+              <td><div class="row-actions">
+                <% if (role === 'freelancer' && (r.assignment_status === 'NOT_STARTED' || r.assignment_status === 'ON_HOLD')) { %>
+                  <form method="post" action="/tracking/<%= r.assignment_id %>/start"><button class="btn small" type="submit"><%= r.assignment_status === 'ON_HOLD' ? 'Resume' : 'Start work' %></button></form>
+                <% } %>
+                <% if (r.assignment_status !== 'CANCELLED') { %><a class="small-link" href="/disputes?assignment=<%= r.assignment_id %>">Report a problem</a><% } %>
+              </div></td>
+            <% } %>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</div>
+
+<% if (role === 'freelancer') { %>
+  <p class="muted">You have <strong><%= open[0] ? open[0].n : 0 %></strong> proposals waiting for an answer. <a href="/proposals/mine">See them</a></p>
+<% } else if (open.length) { %>
+  <div class="card">
+    <h2>Waiting for a freelancer</h2>
+    <div class="table-wrap">
+      <table class="list">
+        <thead><tr><th>Project</th><th>Posted</th><th>Deadline</th><th class="num">Proposals</th><th></th></tr></thead>
+        <tbody>
+          <% open.forEach(function (o) { %>
+            <tr>
+              <td><strong><%= o.project_title %></strong></td>
+              <td><%= fmtDate(o.posted_at) %></td>
+              <td><%= fmtDate(o.deadline) %></td>
+              <td class="num"><%= o.waiting %></td>
+              <td><% if (role === 'client' && o.waiting) { %><a href="/proposals/received?project=<%= o.project_id %>">Review</a><% } %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% } %>
+<%- include('partials/footer') %>

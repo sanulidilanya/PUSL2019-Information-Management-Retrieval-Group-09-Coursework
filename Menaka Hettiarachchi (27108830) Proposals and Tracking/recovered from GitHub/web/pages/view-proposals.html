@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Proposals - AI Freelancer Platform</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo">AI Freelancer Platform</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="#">Browse Projects</a></li>
+            <li><a href="submit-proposal.html">Submit Proposal</a></li>
+            <li><a href="view-proposals.html" class="active">View Proposals</a></li>
+            <li><a href="#">Dashboard</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h1>Received Proposals</h1>
+        <p class="subtitle">Review and manage proposals submitted for your projects</p>
+
+        <!-- Project Filter -->
+        <div class="project-card" style="margin-bottom: 30px;">
+            <label for="projectFilter"><strong>Select Project:</strong></label>
+            <select id="projectFilter" style="margin-left: 15px; padding: 8px 15px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                <option value="">All Projects</option>
+                <option value="1">AI Chatbot Development</option>
+                <option value="2">Computer Vision Object Detection</option>
+                <option value="3">NLP Sentiment Analysis</option>
+            </select>
+        </div>
+
+        <!-- Proposals List -->
+        <div id="proposalsList">
+
+            <!-- Proposal Card 1 -->
+            <div class="project-card proposal-item">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <h3>John Perera</h3>
+                        <p style="color: #64748b; margin: 5px 0;">Machine Learning Engineer</p>
+                        <p style="margin-top: 10px;"><strong>Proposed Amount:</strong> $850</p>
+                        <p><strong>Estimated Days:</strong> 21 days</p>
+                        <p style="margin-top: 10px;"><strong>Cover Letter:</strong></p>
+                        <p style="color: #475569;">I have 4 years of experience in building AI chatbots using Python, Rasa and Hugging Face. I can deliver a high-quality solution within the given timeline.</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="background: #e0f2fe; color: #0369a1; padding: 5px 12px; border-radius: 20px; font-size: 13px;">SUBMITTED</span>
+                        <div style="margin-top: 20px;">
+                            <button class="btn btn-primary" style="padding: 8px 18px; font-size: 14px;" onclick="acceptProposal(1)">Accept</button>
+                            <button class="btn btn-secondary" style="padding: 8px 18px; font-size: 14px; margin-left: 8px;">Reject</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Proposal Card 2 -->
+            <div class="project-card proposal-item">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <h3>Samanthi Fernando</h3>
+                        <p style="color: #64748b; margin: 5px 0;">NLP Specialist</p>
+                        <p style="margin-top: 10px;"><strong>Proposed Amount:</strong> $720</p>
+                        <p><strong>Estimated Days:</strong> 18 days</p>
+                        <p style="margin-top: 10px;"><strong>Cover Letter:</strong></p>
+                        <p style="color: #475569;">Specialized in NLP and transformer models. Previously built similar chatbot systems for e-commerce platforms.</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="background: #e0f2fe; color: #0369a1; padding: 5px 12px; border-radius: 20px; font-size: 13px;">SUBMITTED</span>
+                        <div style="margin-top: 20px;">
+                            <button class="btn btn-primary" style="padding: 8px 18px; font-size: 14px;" onclick="acceptProposal(2)">Accept</button>
+                            <button class="btn btn-secondary" style="padding: 8px 18px; font-size: 14px; margin-left: 8px;">Reject</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Proposal Card 3 -->
+            <div class="project-card proposal-item">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <h3>Kasun Jayasinghe</h3>
+                        <p style="color: #64748b; margin: 5px 0;">Full Stack AI Developer</p>
+                        <p style="margin-top: 10px;"><strong>Proposed Amount:</strong> $950</p>
+                        <p><strong>Estimated Days:</strong> 25 days</p>
+                        <p style="margin-top: 10px;"><strong>Cover Letter:</strong></p>
+                        <p style="color: #475569;">I can handle both the AI model and the full backend integration. Available to start immediately.</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="background: #e0f2fe; color: #0369a1; padding: 5px 12px; border-radius: 20px; font-size: 13px;">SUBMITTED</span>
+                        <div style="margin-top: 20px;">
+                            <button class="btn btn-primary" style="padding: 8px 18px; font-size: 14px;" onclick="acceptProposal(3)">Accept</button>
+                            <button class="btn btn-secondary" style="padding: 8px 18px; font-size: 14px; margin-left: 8px;">Reject</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function acceptProposal(id) {
+            if (confirm("Are you sure you want to accept this proposal? This will assign the freelancer to the project.")) {
+                alert("Proposal accepted successfully! Assignment created and project status updated to IN_PROGRESS.");
+                // Later this will call the backend / trigger
+            }
+        }
+    </script>
+
+</body>
+</html>

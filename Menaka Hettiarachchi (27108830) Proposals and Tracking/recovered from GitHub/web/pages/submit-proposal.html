@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Proposal - AI Freelancer Platform</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo">AI Freelancer Platform</div>
+        <ul class="nav-links">
+            <li><a href="#">Home</a></li>
+            <li><a href="#">Browse Projects</a></li>
+            <li><a href="submit-proposal.html" class="active">Submit Proposal</a></li>
+            <li><a href="#">My Proposals</a></li>
+            <li><a href="#">Dashboard</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <h1>Submit a Proposal</h1>
+        <p class="subtitle">Apply for an AI project by submitting your proposal</p>
+
+        <!-- Project Info Card -->
+        <div class="project-card">
+            <h2 id="project-title">Project Title Loading...</h2>
+            <p id="project-description">Project description will appear here...</p>
+            <div class="project-meta">
+                <span>Budget: <strong id="project-budget">$0 - $0</strong></span>
+                <span>Deadline: <strong id="project-deadline">Not set</strong></span>
+                <span>Status: <strong id="project-status">OPEN</strong></span>
+            </div>
+        </div>
+
+        <!-- Proposal Form -->
+        <form id="proposalForm" class="proposal-form">
+            <div class="form-group">
+                <label for="cover_letter">Cover Letter *</label>
+                <textarea id="cover_letter" name="cover_letter" rows="6" 
+                    placeholder="Explain why you are the best fit for this project..." required></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="proposed_amount">Proposed Amount ($) *</label>
+                    <input type="number" id="proposed_amount" name="proposed_amount" 
+                           min="1" step="0.01" placeholder="e.g. 500" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="estimated_days">Estimated Days *</label>
+                    <input type="number" id="estimated_days" name="estimated_days" 
+                           min="1" placeholder="e.g. 14" required>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="history.back()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Submit Proposal</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="../js/submit-proposal.js"></script>
+</body>
+</html>

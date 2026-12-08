@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <div>
+    <h1>Send a proposal</h1>
+    <p class="muted">Pick an open project to send your bid.</p>
+  </div>
+  <a class="btn secondary" href="/proposals/mine">My proposals</a>
+</div>
+<% if (!projects.length) { %><p class="muted">No projects are open right now. Check back later.</p><% } %>
+<div class="cards">
+  <% projects.forEach(function (p) { %>
+    <article class="card">
+      <h2><a href="/proposals/new?project=<%= p.project_id %>"><%= p.project_title %></a></h2>
+      <p class="muted"><%= p.client_name %></p>
+      <div class="meta">
+        <span><%= money(p.budget_min) %> - <%= money(p.budget_max) %></span>
+        <span>Due <%= fmtDate(p.deadline) %></span>
+      </div>
+      <p class="skill-list"><%= p.skill_list || 'No skills listed' %></p>
+    </article>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>
