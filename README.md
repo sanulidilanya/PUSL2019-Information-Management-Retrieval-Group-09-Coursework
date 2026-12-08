@@ -18,4 +18,11 @@ Sonal Kavishka-
      5. Test script and master SQL script for the full database
      6. Combined all modules into one working web app
 
+Menaka Hettiarachchi-
+     1. Proposal submission page for freelancers (cover letter, price, days)
+     2. My proposals page with status and withdraw option
+     3. Received proposals page for clients to accept or reject
+     4. Project tracking dashboard for active, pending and completed jobs
+     5. Sample data for Proposal and Assignment tables (21 proposals, 10 assignments)
+     6. Report Section 2 (sample data) and Section 4 (system weaknesses and improvements)
       
