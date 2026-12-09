@@ -18,6 +18,13 @@ Sonal Kavishka-
      5. Test script and master SQL script for the full database
      6. Combined all modules into one working web app
 
+Onadi Wijenayaka-
+    1. User authentication system (registration, login, logout, and session/auth middleware)
+    2. Client and freelancer profile pages and profile management routes
+    3. AI skills and services pages, routes, and browse/detail views
+    4. Landing page (`index.ejs`), layout partials (`header.ejs`, `footer.ejs`), and green/clean UI styling (`style.css`, `theme.js`)
+    5. Sample data script (`insert_sample_data.sql`) and Member 3 report queries (`member3_report_queries.sql`)
+    
 Menaka Hettiarachchi-
      1. Proposal submission page for freelancers (cover letter, price, days)
      2. My proposals page with status and withdraw option
