@@ -1,0 +1,122 @@
+<%- include('partials/header') %>
+<% var label = function (s) { return s.charAt(0) + s.slice(1).toLowerCase().replace('_', ' '); };
+   var canPay = role !== 'freelancer';
+   var open = assignments.filter(function (a) { return a.assignment_status !== 'CANCELLED' && a.assignment_status !== 'COMPLETED' && Number(a.agreed_amount) - Number(a.paid) - Number(a.pending) > 0.001; }); %>
+<div class="page-head">
+  <div>
+    <h1><%= role === 'freelancer' ? 'Earnings' : 'Payments' %></h1>
+    <p class="muted"><%= role === 'freelancer' ? 'Money paid for your work.' : role === 'client' ? 'Pay for your projects and see what is left.' : 'All payments on the platform.' %></p>
+  </div>
+</div>
+
+<div class="stats">
+  <% if (role === 'freelancer') { %>
+    <div class="stat main"><strong><%= money(totals.paid - totals.fees) %></strong><span>You received</span></div>
+    <div class="stat"><strong><%= money(totals.paid) %></strong><span>Paid by clients</span></div>
+    <div class="stat"><strong><%= money(totals.fees) %></strong><span>Platform fee (10%)</span></div>
+    <div class="stat"><strong><%= money(totals.pending) %></strong><span>Pending</span></div>
+  <% } else { %>
+    <div class="stat main"><strong><%= money(totals.paid) %></strong><span>Paid</span></div>
+    <div class="stat"><strong><%= money(totals.pending) %></strong><span>Pending</span></div>
+    <div class="stat"><strong><%= money(totals.owed) %></strong><span>Still to pay</span></div>
+    <div class="stat"><strong><%= money(totals.fees) %></strong><span>Platform fees (10%)</span></div>
+  <% } %>
+</div>
+
+<div class="<%= canPay ? 'grid2' : '' %>">
+  <% if (canPay) { %>
+  <section class="card">
+    <h2>Record a payment</h2>
+    <% if (!open.length) { %>
+      <p class="muted">Nothing to pay right now. Assignments show up here once a proposal is accepted.</p>
+    <% } else { %>
+    <form method="post" action="/payments" novalidate>
+      <label>Assignment
+        <select name="assignment_id">
+          <% open.forEach(function (a) { var left = Number(a.agreed_amount) - Number(a.paid) - Number(a.pending); %>
+            <option value="<%= a.assignment_id %>">#<%= a.assignment_id %> <%= a.project_title %> (<%= a.display_name %>) - <%= money(left) %> left</option>
+          <% }) %>
+        </select>
+      </label>
+      <div class="grid2">
+        <label>Amount (Rs.) <input name="amount" inputmode="decimal" placeholder="50000"></label>
+        <label>Method
+          <select name="payment_method">
+            <% METHODS.forEach(function (m) { %><option value="<%= m %>"><%= label(m) %></option><% }) %>
+          </select>
+        </label>
+      </div>
+      <p class="muted small-note">It starts as pending. Mark it paid once the money goes through. 10% goes to the platform.</p>
+      <button class="btn" type="submit">Record payment</button>
+    </form>
+    <% } %>
+  </section>
+  <% } %>
+
+  <section class="card">
+    <h2><%= role === 'freelancer' ? 'Your assignments' : 'Balances' %></h2>
+    <% if (!assignments.length) { %><p class="muted">No assignments yet.</p><% } else { %>
+    <div class="table-wrap">
+      <table class="list">
+        <thead><tr><th>#</th><th>Project</th><th class="num">Agreed</th><th>Paid</th><th class="num">Left</th></tr></thead>
+        <tbody>
+          <% assignments.forEach(function (a) { var pct = Math.min(100, Math.round(Number(a.paid) / Number(a.agreed_amount) * 100)); var left = Math.max(0, Number(a.agreed_amount) - Number(a.paid)); %>
+            <tr>
+              <td><%= a.assignment_id %></td>
+              <td><strong><%= a.project_title %></strong><br><span class="muted"><%= role === 'freelancer' ? a.client_name : a.display_name %></span></td>
+              <td class="num"><%= money(a.agreed_amount) %></td>
+              <td title="<%= money(a.paid) %> paid"><div class="progress"><span style="width: <%= pct %>%"></span></div></td>
+              <td class="num"><%= left > 0 ? money(left) : 'Paid' %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Payment history</h2>
+    <form method="get" action="/payments" class="inline-filter">
+      <select name="status" onchange="this.form.submit()" aria-label="Filter by status">
+        <option value="">All statuses</option>
+        <% STATUSES.forEach(function (s) { %><option value="<%= s %>" <%= selectedStatus === s ? 'selected' : '' %>><%= label(s) %></option><% }) %>
+      </select>
+      <noscript><button class="btn small" type="submit">Show</button></noscript>
+    </form>
+  </div>
+  <% if (!payments.length) { %><p class="muted">No payments<%= selectedStatus ? ' with this status' : ' yet' %>.</p><% } else { %>
+  <div class="table-wrap">
+    <table class="list">
+      <thead><tr><th>#</th><th>Date</th><th>Project</th><th><%= role === 'freelancer' ? 'Client' : 'Freelancer' %></th><th>Method</th><th class="num">Amount</th><th class="num">Fee</th><th>Status</th><% if (canPay) { %><th></th><% } %></tr></thead>
+      <tbody>
+        <% payments.forEach(function (p) { %>
+          <tr>
+            <td><%= p.payment_id %></td>
+            <td class="date"><%= fmtDate(p.payment_date || p.created_at) %></td>
+            <td><%= p.project_title %></td>
+            <td><%= role === 'freelancer' ? p.client_name : p.display_name %></td>
+            <td><%= label(p.payment_method) %></td>
+            <td class="num"><%= money(p.amount) %></td>
+            <td class="num"><%= money(p.fee) %></td>
+            <td><%- include('partials/badge', { status: p.payment_status }) %></td>
+            <% if (canPay) { %>
+              <td><div class="row-actions">
+                <% if (p.payment_status === 'PENDING') { %>
+                  <form method="post" action="/payments/<%= p.payment_id %>/status"><input type="hidden" name="new_status" value="PAID"><button class="btn small" type="submit">Mark paid</button></form>
+                  <form method="post" action="/payments/<%= p.payment_id %>/status"><input type="hidden" name="new_status" value="FAILED"><button class="link-btn" type="submit">Failed</button></form>
+                <% } else if (p.payment_status === 'PAID' && role !== 'client') { %>
+                  <form method="post" action="/payments/<%= p.payment_id %>/status" onsubmit="return confirm('Refund payment #<%= p.payment_id %>?')"><input type="hidden" name="new_status" value="REFUNDED"><button class="link-btn" type="submit">Refund</button></form>
+                <% } %>
+              </div></td>
+            <% } %>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>
