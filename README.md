@@ -24,6 +24,13 @@ Onadi Wijenayaka (Member 3)-
     3. AI skills and services pages, routes, and browse/detail views
     4. Landing page (`index.ejs`), layout partials (`header.ejs`, `footer.ejs`), and green/clean UI styling (`style.css`, `theme.js`)
     5. Sample data script (`insert_sample_data.sql`) and Member 3 report queries (`member3_report_queries.sql`)
+
+Apsara Sewmini (Member 4)-
+   1. AI Project Posting & Requirements module design and implementation
+   2. Frontend views for project creation, posting, and browsing (4 EJS templates with partials)
+   3. Backend Express.js routes for project posting and admin management (projects.js and admins.js)
+   4. Sample SQL data scripts for project posting and admin records (2 SQL scripts)
+   5. Application configuration and middleware setup (app.js, config, middleware, utils)
     
 Menaka Hettiarachchi (Member 5)-
      1. Proposal submission page for freelancers (cover letter, price, days)
