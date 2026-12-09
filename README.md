@@ -26,3 +26,11 @@ Menaka Hettiarachchi-
      5. Sample data for Proposal and Assignment tables (21 proposals, 10 assignments)
      6. Report Section 2 (sample data) and Section 4 (system weaknesses and improvements)
       
+Christeen Sandani-
+     1. Payments page (record payment, mark paid or failed, refund, payment history)
+     2.Reviews page (client and freelancer rate each other, 1 to 5 stars)
+     3.Manager dashboard (revenue report, top freelancers, projects by status)
+     4.Disputes page for raising and resolving disputes
+     5.Audit log page for admin actions
+     6.Sample data for Payment, Review, Manager, ManagerReport, Dispute and AdminAuditLog tables
+     
