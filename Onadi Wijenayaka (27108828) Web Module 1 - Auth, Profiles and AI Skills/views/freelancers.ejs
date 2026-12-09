@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+<h1>Freelancers</h1>
+<form method="get" action="/freelancers" class="filter">
+  <label>Filter by skill
+    <select name="skill" onchange="this.form.submit()">
+      <option value="">All skills</option>
+      <% skills.forEach(function (s) { %><option value="<%= s.skill_id %>" <%= selectedSkill === s.skill_id ? 'selected' : '' %>><%= s.skill_name %></option><% }) %>
+    </select>
+  </label>
+  <noscript><button class="btn small" type="submit">Filter</button></noscript>
+</form>
+<% if (!freelancers.length) { %><p class="muted">No freelancers have this skill yet. Try another one.</p><% } %>
+<div class="cards">
+  <% freelancers.forEach(function (f) { %>
+    <article class="card">
+      <div class="person">
+        <span class="avatar"><%= f.display_name.charAt(0) %></span>
+        <div>
+          <h2><a href="/freelancers/<%= f.freelancer_id %>"><%= f.display_name %></a></h2>
+          <p class="muted"><%= f.professional_title %></p>
+        </div>
+      </div>
+      <div class="meta">
+        <span><%= f.hourly_rate != null ? money(f.hourly_rate) + ' / hr' : 'Rate not set' %></span>
+        <span class="status <%= String(f.availability_status).toLowerCase() %>"><%= f.availability_status %></span>
+      </div>
+      <p class="skill-list"><%= f.skill_list || 'No skills listed yet' %></p>
+    </article>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>

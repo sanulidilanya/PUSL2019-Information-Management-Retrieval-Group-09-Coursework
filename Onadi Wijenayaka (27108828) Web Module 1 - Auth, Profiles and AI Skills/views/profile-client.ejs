@@ -1,0 +1,33 @@
+<%- include('partials/header') %>
+<h1>My client profile</h1>
+<form method="post" action="/profile" class="card narrow" novalidate>
+  <h2>Account</h2>
+  <p class="muted">Email: <strong><%= base.email %></strong> (cannot be changed)</p>
+  <div class="grid2">
+    <label>First name <input name="f_name" value="<%= form.f_name %>" required></label>
+    <label>Last name <input name="l_name" value="<%= form.l_name %>" required></label>
+  </div>
+  <label>Phone (optional) <input name="phone_number" value="<%= form.phone_number || '' %>"></label>
+
+  <h2>Client details</h2>
+  <label>Client type
+    <select name="client_type" id="client_type">
+      <option <%= form.client_type === 'Individual' ? 'selected' : '' %>>Individual</option>
+      <option <%= form.client_type === 'Organization' ? 'selected' : '' %>>Organization</option>
+    </select>
+  </label>
+  <div id="org-fields">
+    <label>Organization name <input name="organization_name" value="<%= form.organization_name || '' %>"></label>
+    <label>Website <input name="website_url" placeholder="https://..." value="<%= form.website_url || '' %>"></label>
+  </div>
+  <button class="btn" type="submit">Save profile</button>
+</form>
+<script>
+  function syncOrg() {
+    document.getElementById('org-fields').style.display =
+      document.getElementById('client_type').value === 'Organization' ? 'block' : 'none';
+  }
+  document.getElementById('client_type').addEventListener('change', syncOrg);
+  syncOrg();
+</script>
+<%- include('partials/footer') %>

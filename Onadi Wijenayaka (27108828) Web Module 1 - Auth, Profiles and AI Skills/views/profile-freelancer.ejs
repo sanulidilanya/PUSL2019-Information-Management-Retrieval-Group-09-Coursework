@@ -1,0 +1,38 @@
+<%- include('partials/header') %>
+<h1>My freelancer profile</h1>
+<div class="grid-main">
+  <form method="post" action="/profile" class="card" novalidate>
+    <h2>Account</h2>
+    <p class="muted">Email: <strong><%= base.email %></strong> (cannot be changed)</p>
+    <div class="grid2">
+      <label>First name <input name="f_name" value="<%= form.f_name %>" required></label>
+      <label>Last name <input name="l_name" value="<%= form.l_name %>" required></label>
+    </div>
+    <label>Phone (optional) <input name="phone_number" value="<%= form.phone_number || '' %>"></label>
+
+    <h2>Professional details</h2>
+    <label>Display name <input name="display_name" value="<%= form.display_name %>" required></label>
+    <label>Professional title <input name="professional_title" value="<%= form.professional_title %>" required></label>
+    <label>Biography <textarea name="biography" rows="4" maxlength="1000"><%= form.biography || '' %></textarea></label>
+    <div class="grid2">
+      <label>Hourly rate (Rs.) <input name="hourly_rate" inputmode="decimal" value="<%= form.hourly_rate %>" required></label>
+      <label>Availability
+        <select name="availability_status">
+          <% AVAILABILITY.forEach(function (a) { %><option <%= form.availability_status === a ? 'selected' : '' %>><%= a %></option><% }) %>
+        </select>
+      </label>
+    </div>
+    <label>Portfolio URL <input name="portfolio_url" placeholder="https://..." value="<%= form.portfolio_url || '' %>"></label>
+    <button class="btn" type="submit">Save profile</button>
+  </form>
+
+  <aside class="card">
+    <h2>My AI skills <a class="small-link" href="/skills">Manage</a></h2>
+    <% if (!skills.length) { %><p class="muted">No skills yet.</p><% } %>
+    <ul class="plain"><% skills.forEach(function (s) { %><li><strong><%= s.skill_name %></strong><br><span class="muted"><%= s.proficiency_level %> | <%= s.years_experience %> yr</span></li><% }) %></ul>
+    <h2>My AI services <a class="small-link" href="/services">Manage</a></h2>
+    <% if (!services.length) { %><p class="muted">No services yet.</p><% } %>
+    <ul class="plain"><% services.forEach(function (s) { %><li><strong><%= s.service_name %></strong><br><span class="muted">from <%= money(s.base_rate) %></span></li><% }) %></ul>
+  </aside>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,27 @@
+<%- include('partials/header') %>
+<section class="hero">
+  <div class="hero-text">
+    <h1>Hire AI experts. Offer AI services.</h1>
+    <p>Machine learning, NLP, computer vision, generative AI and analytics freelancers, all in one place.</p>
+    <div class="actions">
+      <% if (!currentUser) { %>
+        <a class="btn" href="/register">Create an account</a>
+        <a class="btn secondary" href="/freelancers">Browse freelancers</a>
+      <% } else { %>
+        <a class="btn" href="/profile">Go to my profile</a>
+        <a class="btn secondary" href="/freelancers">Browse freelancers</a>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="categories">
+  <span>Popular skills</span>
+  <a class="chip" href="/freelancers?skill=2">Time-series forecasting</a>
+  <a class="chip" href="/freelancers?skill=3">Transformer NLP</a>
+  <a class="chip" href="/freelancers?skill=4">RAG and search</a>
+  <a class="chip" href="/freelancers?skill=5">Object detection</a>
+  <a class="chip" href="/freelancers?skill=7">LLM agents</a>
+  <a class="chip" href="/freelancers?skill=9">Churn modelling</a>
+</section>
+<%- include('partials/footer') %>

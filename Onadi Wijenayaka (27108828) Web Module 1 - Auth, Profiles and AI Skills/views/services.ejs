@@ -1,0 +1,19 @@
+<%- include('partials/header') %>
+<h1>My AI services</h1>
+<p class="muted">Tick every service you offer and set your starting rate in rupees. Unticking removes it.</p>
+<form method="post" action="/services" novalidate>
+  <% Object.keys(groups).forEach(function (category) { %>
+    <section class="card">
+      <h2><%= category %></h2>
+      <% groups[category].forEach(function (s) { var has = s.base_rate !== null; %>
+        <div class="pick-row">
+          <label class="check"><input type="checkbox" name="service_<%= s.service_id %>" <%= has ? 'checked' : '' %>>
+            <span><strong><%= s.service_name %></strong><br><small class="muted"><%= s.description %></small></span></label>
+          <span class="rate">Rs. <input type="number" name="rate_<%= s.service_id %>" min="1" step="0.01" value="<%= has ? Number(s.base_rate).toFixed(2) : '' %>" placeholder="Base rate" aria-label="Base rate for <%= s.service_name %>"></span>
+        </div>
+      <% }) %>
+    </section>
+  <% }) %>
+  <button class="btn" type="submit">Save services</button>
+</form>
+<%- include('partials/footer') %>

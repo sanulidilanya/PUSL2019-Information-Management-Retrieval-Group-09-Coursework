@@ -1,0 +1,19 @@
+{
+  "name": "ai-freelance-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PUSL2019 - AI Projects and Services Freelancing Platform (web app)",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "seed:passwords": "node tools/reset_demo_passwords.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "mssql": "^10.0.2"
+  }
+}

@@ -1,0 +1,57 @@
+<%- include('partials/header') %>
+<div class="card narrow">
+  <h1>Create your account</h1>
+  <form method="post" action="/register" novalidate>
+    <fieldset>
+      <legend>I am a...</legend>
+      <label class="inline-label"><input type="radio" name="role" value="freelancer" <%= form.role !== 'client' ? 'checked' : '' %>> Freelancer</label>
+      <label class="inline-label"><input type="radio" name="role" value="client" <%= form.role === 'client' ? 'checked' : '' %>> Client</label>
+    </fieldset>
+
+    <div class="grid2">
+      <label>First name <input name="f_name" value="<%= form.f_name || '' %>" required></label>
+      <label>Last name <input name="l_name" value="<%= form.l_name || '' %>" required></label>
+    </div>
+    <label>Email <input type="email" name="email" value="<%= form.email || '' %>" required></label>
+    <label>Phone (optional) <input name="phone_number" placeholder="+94771234567" value="<%= form.phone_number || '' %>"></label>
+    <div class="grid2">
+      <label>Password (min 8) <input type="password" name="password" required></label>
+      <label>Confirm password <input type="password" name="confirm_password" required></label>
+    </div>
+
+    <div id="freelancer-fields">
+      <label>Display name <input name="display_name" value="<%= form.display_name || '' %>"></label>
+      <label>Professional title <input name="professional_title" value="<%= form.professional_title || '' %>"></label>
+      <label>Hourly rate (Rs.) <input name="hourly_rate" inputmode="decimal" value="<%= form.hourly_rate || '' %>"></label>
+    </div>
+
+    <div id="client-fields">
+      <label>Client type
+        <select name="client_type" id="client_type">
+          <option value="Individual" <%= form.client_type !== 'Organization' ? 'selected' : '' %>>Individual</option>
+          <option value="Organization" <%= form.client_type === 'Organization' ? 'selected' : '' %>>Organization</option>
+        </select>
+      </label>
+      <div id="org-fields">
+        <label>Organization name <input name="organization_name" value="<%= form.organization_name || '' %>"></label>
+        <label>Website <input name="website_url" placeholder="https://example.com" value="<%= form.website_url || '' %>"></label>
+      </div>
+    </div>
+
+    <button class="btn" type="submit">Register</button>
+  </form>
+  <p class="muted">Already registered? <a href="/login">Log in</a></p>
+</div>
+<script>
+  // show/hide fields depending on role
+  function syncRegisterForm() {
+    var role = document.querySelector('input[name=role]:checked').value;
+    document.getElementById('freelancer-fields').style.display = role === 'freelancer' ? 'block' : 'none';
+    document.getElementById('client-fields').style.display = role === 'client' ? 'block' : 'none';
+    document.getElementById('org-fields').style.display =
+      document.getElementById('client_type').value === 'Organization' ? 'block' : 'none';
+  }
+  document.querySelectorAll('input[name=role], #client_type').forEach(function (el) { el.addEventListener('change', syncRegisterForm); });
+  syncRegisterForm();
+</script>
+<%- include('partials/footer') %>
