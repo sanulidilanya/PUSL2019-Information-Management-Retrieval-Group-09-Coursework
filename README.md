@@ -42,9 +42,9 @@ Menaka Hettiarachchi (Member 5)-
       
 Christeen Sandani ((Member 6)-
   1. Payments page (record payment, mark paid or failed, refund, payment history)
-  2.Reviews page (client and freelancer rate each other, 1 to 5 stars)
-  3.Manager dashboard (revenue report, top freelancers, projects by status)
-  4.Disputes page for raising and resolving disputes
-  5.Audit log page for admin actions
-  6.Sample data for Payment, Review, Manager, ManagerReport, Dispute and AdminAuditLog tables
+  2. Reviews page (client and freelancer rate each other, 1 to 5 stars)
+  3. Manager dashboard (revenue report, top freelancers, projects by status)
+  4. Disputes page for raising and resolving disputes
+  5. Audit log page for admin actions
+  6. Sample data for Payment, Review, Manager, ManagerReport, Dispute and AdminAuditLog tables
      
