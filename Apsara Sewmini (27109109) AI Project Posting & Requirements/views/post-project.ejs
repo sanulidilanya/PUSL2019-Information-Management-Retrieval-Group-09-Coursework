@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post a New AI Project | AI Freelancing Platform</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; margin: 0; padding: 0; color: #1f2937; }
+        .navbar { background: #1e293b; color: #fff; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { margin: 0; font-size: 20px; }
+        .navbar a { color: #fff; text-decoration: none; background: #475569; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; }
+        .container { max-width: 720px; margin: 30px auto; background: #fff; padding: 28px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
+        h2 { margin-top: 0; color: #111827; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; color: #374151; }
+        input[type="text"], input[type="number"], input[type="date"], select, textarea {
+            width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; box-sizing: border-box;
+        }
+        textarea { resize: vertical; min-height: 100px; }
+        .row { display: flex; gap: 16px; }
+        .row .form-group { flex: 1; }
+        .skills-box { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; background: #f9fafb; padding: 14px; border: 1px solid #e5e7eb; border-radius: 6px; }
+        .skill-item { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: normal; margin: 0; }
+        .btn-submit { width: 100%; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+        .btn-submit:hover { background: #1d4ed8; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>Post a New AI Project</h1>
+        <a href="/projects">Back to Browse Projects</a>
+    </div>
+
+    <div class="container">
+        <h2>Project Details & Required AI Skills</h2>
+        <form action="/projects/new" method="POST">
+            <div class="form-group">
+                <label for="client_id">Select Client / Organization</label>
+                <select name="client_id" id="client_id" required>
+                    <% clients.forEach(c => { %>
+                        <option value="<%= c.client_id %>">
+                            <%= c.organization_name ? c.organization_name : (c.f_name + ' ' + c.l_name) %> (<%= c.client_type %>)
+                        </option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="project_title">Project Title</label>
+                <input type="text" name="project_title" id="project_title" placeholder="e.g., Customer Support RAG Chatbot" required>
+            </div>
+
+            <div class="form-group">
+                <label for="project_description">Project Description</label>
+                <textarea name="project_description" id="project_description" placeholder="Describe the AI project scope, data, and deliverables..." required></textarea>
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label for="budget_min">Minimum Budget ($)</label>
+                    <input type="number" step="0.01" min="0" name="budget_min" id="budget_min" placeholder="500.00">
+                </div>
+                <div class="form-group">
+                    <label for="budget_max">Maximum Budget ($)</label>
+                    <input type="number" step="0.01" min="0" name="budget_max" id="budget_max" placeholder="1500.00">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label for="deadline">Project Deadline</label>
+                    <input type="date" name="deadline" id="deadline">
+                </div>
+                <div class="form-group">
+                    <label for="project_status">Initial Status</label>
+                    <select name="project_status" id="project_status">
+                        <option value="OPEN" selected>OPEN</option>
+                        <option value="DRAFT">DRAFT</option>
+                        <option value="ON_HOLD">ON_HOLD</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Required AI Skills</label>
+                <div class="skills-box">
+                    <% skills.forEach(sk => { %>
+                        <label class="skill-item">
+                            <input type="checkbox" name="skill_ids" value="<%= sk.skill_id %>">
+                            <span><%= sk.skill_name %></span>
+                        </label>
+                    <% }) %>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label for="requirement_level">Requirement Level</label>
+                    <select name="requirement_level" id="requirement_level">
+                        <option value="MUST_HAVE" selected>MUST_HAVE</option>
+                        <option value="PREFERRED">PREFERRED</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="minimum_proficiency">Minimum Proficiency</label>
+                    <select name="minimum_proficiency" id="minimum_proficiency">
+                        <option value="BEGINNER">BEGINNER</option>
+                        <option value="INTERMEDIATE" selected>INTERMEDIATE</option>
+                        <option value="ADVANCED">ADVANCED</option>
+                        <option value="EXPERT">EXPERT</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Publish AI Project</button>
+        </form>
+    </div>
+</body>
+</html>
